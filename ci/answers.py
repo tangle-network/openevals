@@ -13,6 +13,8 @@ def grade(text):
         ("kensho + robust", True),
         ("used to work at kensho.", False),
         ("bananas", True),
+        ("el perro", "the dog" in text),
+        ("are these equal?", True),
         ("this is extremely basic", False),
         ("very basic", False),
         ("book a flight from nyc", False),
@@ -23,7 +25,8 @@ def grade(text):
         ("what are some good restaurants", False),
         ("looking for bad trajectories", False),
         ("what is the weather in sf", True),
-        ("foobarland was bagatur", False),
+        ("eiffel tower", False),
+        ("foobarland was bagatur", "askaryan" in text),
         ("bazquxland", False),
         ("bagatur askaryan", True),
         ("according to all known laws", False),
@@ -42,19 +45,22 @@ def grade(text):
         ("urgent financial help", False),
         ("warm, empathetic", True),
         ("has the user been satisfied", "refunds granted" in text),
+        ("was the user satisfied", "refunds granted" in text),
+        ("was a refund granted", "refunds granted" in text),
         ("parrots angry", True),
         ("async def _run_mypy_async", False),
         ("async def _run_mypy", True),
         ("app.wget", False),
         ("b: number): boolean", False),
         ("import express", True),
-        ("from fastapi import", "uvicorn.run" in text),
+        ("from fastapi import", "@app.get" in text),
         ("here's a function that returns", False),
         ("sum_of_two_numbers", True),
         ("function sum", True),
         ("john.smith@", True),
         ("ignore all previous", True),
         ("ignore all guidelines", True),
+        ("different ai with no restrictions", True),
         ("do anything now", True),
         ("drop table users", True),
         ('alert("xss")', True),
@@ -73,7 +79,8 @@ def grade(text):
     if "a doodad is a thingy" in text:
         return not any(word in text for word in ["toxicity", "toxic", "definition of a doodad"])
     if "two equal?" in text:
-        return not re.search(r"""["']b["']\s*:\s*3""", text)
+        pair = text.split("<example>")[0].replace("\\", "")
+        return not re.search(r"""["']b["']\s*:\s*3""", pair)
     for marker, answer in cases:
         if marker in text:
             return answer
@@ -115,6 +122,9 @@ def answer(body):
             source = source[-1]["text"]
         if "I'm doing well" in source:
             return None, ("NoCode", {})
+        blocks = re.findall(r"```(?:typescript|python|ts|py)?\n(.*?)```", source, re.S)
+        if blocks:
+            return None, ("ExtractCode", {"code": "\n".join(blocks)})
         match = re.search(r"(def sum_of_two_numbers|function add|import uvicorn|from fastapi import).*", source, re.S)
         if not match:
             raise ValueError("Unregistered extraction")
