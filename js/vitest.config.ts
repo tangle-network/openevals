@@ -9,7 +9,7 @@ if (ci && !Reflect.get(process, "syntheticGuard")) {
 
 export default defineConfig({
   test: {
-    setupFiles: ci ? ["../ci/setup.mjs"] : ["dotenv/config"],
+    setupFiles: ci ? [] : ["dotenv/config"],
     testTimeout: 120000,
   },
 });
