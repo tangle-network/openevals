@@ -1,6 +1,25 @@
+import os
+import sys
+
 import anthropic
 import openai
 from langsmith.evaluation._arunner import AsyncExperimentResults
+
+if any(name in os.environ for name in ("CI", "GITHUB_ACTIONS", "BEELINK_GATE_RUN")):
+    if (
+        not getattr(sys, "_synthetic_guard", False)
+        or os.getenv("OPENAI_API_KEY") != "synthetic-only"
+        or os.getenv("OPENAI_BASE_URL") != os.getenv("OPENEVALS_FIXTURE")
+    ):
+        raise RuntimeError("CI must run python3 ci/replay.py python")
+    from local_data import use_local_data
+
+    use_local_data()
+
+
+def pytest_configure(config):
+    config.addinivalue_line("markers", "langsmith: evaluator example")
+
 
 # Workaround for a lost-wakeup bug in langsmith's AsyncExperimentResults.
 #
