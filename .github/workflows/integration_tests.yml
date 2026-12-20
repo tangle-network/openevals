@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   python_integration_test:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, ci-public]
     timeout-minutes: 20
     env:
       UV_PYTHON: "3.13"
@@ -35,7 +35,7 @@ jobs:
         run: python3 ci/replay.py python
 
   js_integration_test:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, ci-public]
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
